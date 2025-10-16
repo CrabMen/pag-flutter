@@ -150,6 +150,7 @@ class PAGViewState extends State<PAGView> {
   static const String _nativeSetCacheSize = "setCacheSize";
   static const String _nativeEnableMultiThread = "enableMultiThread";
   static const String _nativeEnableReuse = "enableReuse";
+  static const String _nativeReplaceImage = "replaceImage";
 
   // 参数
   static const String _argumentTextureId = 'textureId';
@@ -313,6 +314,54 @@ class PAGViewState extends State<PAGView> {
     }
     return (await _channel.invokeMethod(_nativeGetPointLayer, {_argumentTextureId: _textureId, _argumentPointX: x, _argumentPointY: y}) as List).map((e) => e.toString()).toList();
   }
+
+  /// 替换 PAG 动画中的图片
+  Future<bool> replaceImage(String layerName, Uint8List imageBytes) async {
+    if (!_hasLoadTexture) {
+      return false;
+    }
+    try {
+      final result = await _channel.invokeMethod(_nativeReplaceImage, {
+        _argumentTextureId: _textureId,
+        'layerName': layerName,
+        'imageBytes': imageBytes,
+      });
+      return result == true;
+    } catch (e) {
+      print('replaceImage error: $e');
+      return false;
+    }
+  }
+
+
+
+  Future<bool> updatePagText({
+    required String layerName,
+    required String text,
+    String? fontFamily,   // 字体名，可选
+    bool? isBold,         // 是否加粗，可选
+    double? fontSize,     // 字体大小，可选
+  }) async {
+    if (!_hasLoadTexture) {
+      return false;
+    }
+    try {
+      final Map<String, dynamic> params = {
+        _argumentTextureId: _textureId,
+        'layerName': layerName,
+        'text': text,
+      };
+      if (fontFamily != null) params['fontFamily'] = fontFamily;
+      if (isBold != null) params['isBold'] = isBold;
+      if (fontSize != null) params['fontSize'] = fontSize;
+      final result = await _channel.invokeMethod('updateTextLayer', params);
+      return result == true;
+    } catch (e) {
+      print('updatePagText error: $e');
+      return false;
+    }
+  }
+
 
   void notifyRelease() {
     _channel.invokeMethod(_nativeRelease, {

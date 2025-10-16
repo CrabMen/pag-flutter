@@ -55,6 +55,25 @@ typedef void(^PAGEventCallback)(NSString *);
 
 - (NSArray<NSString *> *)getLayersUnderPoint:(CGPoint)point;
 
+///替换图片
+/// @param layerName 图层名称
+/// @param imageData 图片数据
+- (BOOL)replaceImageWithLayerName:(NSString*)layerName imageData:(NSData*)imageData;
+
+///更新文本图层
+/// @param layerName 图层名称
+/// @param text 文本内容
+/// @param color 文本颜色
+/// @param fontSize 字体大小
+/// @param isBold 是否加粗
+- (BOOL)updateTextLayer:(NSString*)layerName
+                   text:(NSString*)text
+             fontFamily:(NSString*)fontFamily
+                 isBold:(BOOL)isBold
+               fontSize:(CGFloat)fontSize;
+
+
+
 @end
 
 NS_ASSUME_NONNULL_END

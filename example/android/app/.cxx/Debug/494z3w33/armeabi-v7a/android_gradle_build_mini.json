@@ -1,0 +1,20 @@
+{
+  "buildFiles": [
+    "/Users/cece/fvm/versions/3.29.3/packages/flutter_tools/gradle/src/main/groovy/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/Users/cece/Library/Android/sdk/cmake/3.22.1/bin/ninja",
+      "-C",
+      "/Users/cece/cmproject/pag-flutter/example/android/app/.cxx/Debug/494z3w33/armeabi-v7a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/Users/cece/Library/Android/sdk/cmake/3.22.1/bin/ninja",
+    "-C",
+    "/Users/cece/cmproject/pag-flutter/example/android/app/.cxx/Debug/494z3w33/armeabi-v7a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {}
+}

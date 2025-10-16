@@ -1,13 +1,13 @@
 PODS:
   - Flutter (1.0.0)
-  - libpag (4.2.11)
+  - libpag (4.3.68)
   - pag (0.0.1):
     - Flutter
     - libpag
 
 DEPENDENCIES:
   - Flutter (from `Flutter`)
-  - libpag (= 4.2.11)
+  - libpag (= 4.3.68)
   - pag (from `.symlinks/plugins/pag/ios`)
 
 SPEC REPOS:
@@ -21,10 +21,10 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/pag/ios"
 
 SPEC CHECKSUMS:
-  Flutter: 50d75fe2f02b26cc09d224853bb45737f8b3214a
-  libpag: 38a4633825d5dd8161c4e84ca3469395f18fd639
-  pag: ff30ba5e4be59380a5ddac6b183905729be15a3c
+  Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
+  libpag: 542a7d04936c4d5ce2e4897e2bb2ac27a59eb542
+  pag: f01aa9017ab0e04a83ba4a20d6070a50f0ac9da8
 
-PODFILE CHECKSUM: 535ba81be026f5bbd306994284bed8b494a6faf5
+PODFILE CHECKSUM: 69146aa9356a80da3377cc27b2d2cb27895f382d
 
-COCOAPODS: 1.11.2
+COCOAPODS: 1.16.2

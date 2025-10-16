@@ -1,0 +1,2 @@
+/Users/cece/cmproject/pag-flutter/example/android/app/.cxx/Debug/494z3w33/armeabi-v7a/CMakeFiles/edit_cache.dir
+/Users/cece/cmproject/pag-flutter/example/android/app/.cxx/Debug/494z3w33/armeabi-v7a/CMakeFiles/rebuild_cache.dir

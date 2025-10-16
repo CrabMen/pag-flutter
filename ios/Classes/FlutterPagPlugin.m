@@ -25,6 +25,9 @@ static NSString *const methodSetCacheSize = @"setCacheSize";
 static NSString *const methodEnableMultiThread = @"enableMultiThread";
 static NSString *const methodEnableReuse = @"enableReuse";
 
+///替换图片的方法
+static NSString *const methodReplaceImage = @"replaceImage";
+
 
 // 参数
 static NSString *const argumentTextureId = @"textureId";
@@ -494,9 +497,30 @@ static NSString *const eventUpdate = @"onAnimationUpdate";
         [self enableMultiThread:arguments result:result];
     } else if([methodEnableReuse isEqualToString:call.method]){
         [self enableReuse:arguments result:result];
-    } else {
+    } else if([methodReplaceImage isEqualToString:call.method]){
+        [self replaceImage:arguments result:result];
+    }
+    else {
         result(FlutterMethodNotImplemented);
     }
+}
+
+
+- (void)replaceImage:(id)arguments result:(FlutterResult _Nonnull)result {
+    NSNumber* textureId = arguments[argumentTextureId];
+    NSString* layerName = arguments[@"layerName"];
+    FlutterStandardTypedData* imageData = arguments[@"imageBytes"];
+    if (!textureId || [textureId compare:@0] == NSOrderedAscending || !layerName || !imageData) {
+        result(@(NO));
+        return;
+    }
+    TGFlutterPagRender *render = [_renderMap objectForKey:textureId];
+    if (!render) {
+        result(@(NO));
+        return;
+    }
+    BOOL ok = [render replaceImageWithLayerName:layerName imageData:imageData.data];
+    result(@(ok));
 }
 
 -(void)pagRenderWithPagData:(NSData *)pagData progress:(double)progress repeatCount:(int)repeatCount autoPlay:(BOOL)autoPlay result:(FlutterResult)result reuse:(bool)reuse reuseKey:(NSString *)reuseKey viewId:(int)viewId{

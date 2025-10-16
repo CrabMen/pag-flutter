@@ -75,6 +75,15 @@ class _MyListHomeState extends State<MyHome> {
                           // reuse: index % 4 != 0,
                           key: ValueKey(index),
                         ),
+                        PAGView.asset(
+                          'data/halloween_success.pag',
+                          // 'data/large.pag',
+                          repeatCount: PAGView.REPEAT_COUNT_LOOP,
+                          initProgress: 0.25,
+                          autoPlay: true,
+                          // reuse: index % 4 != 0,
+                          key: ValueKey(index),
+                        ),
                         Visibility(child: PAGView.network(
                           "https://svipwebwx-30096.sz.gfp.tencent-cloud.com/file1647585475981.pag",
                           repeatCount: PAGView.REPEAT_COUNT_LOOP,

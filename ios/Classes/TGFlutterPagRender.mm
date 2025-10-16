@@ -182,6 +182,79 @@ static int64_t GetCurrentTimeUS() {
     return layerNames;
 }
 
+///替换名称
+- (BOOL)replaceImageWithLayerName:(NSString*)layerName imageData:(NSData*)imageData {
+    if (!_pagFile || !layerName || !imageData) {
+        return NO;
+    }
+    int numLayers = [_pagFile numLayers];
+    BOOL found = NO;
+    for (int i = 0; i < numLayers; i++) {
+        PAGLayer* layer = [_pagFile getLayerAt:i];
+        if ([layer isKindOfClass:[PAGImageLayer class]] && [layer.layerName isEqualToString:layerName]) {
+            UIImage* img = [UIImage imageWithData:imageData];
+            if (!img) continue;
+            CGImageRef cgImage = img.CGImage;
+            if (!cgImage) continue;
+            PAGImage* pagImage = [PAGImage FromCGImage:cgImage];
+            [(PAGImageLayer*)layer setImage:pagImage];
+            found = YES;
+        }
+    }
+    if (found) {
+        [_player flush];
+        _frameUpdateCallback();
+    }
+    return found;
+}
+
+///
+- (BOOL)updateTextLayer:(NSString*)layerName
+                   text:(NSString*)text
+              textColor:(UIColor*)color
+               fontSize:(CGFloat)fontSize
+                 isBold:(BOOL)isBold
+{
+    if (!_pagFile || !layerName) return NO;
+    int numLayers = [_pagFile numLayers];
+    BOOL found = NO;
+    for (int i = 0; i < numLayers; i++) {
+        PAGLayer* layer = [_pagFile getLayerAt:i];
+        if ([layer isKindOfClass:[PAGTextLayer class]] && [layer.layerName isEqualToString:layerName]) {
+            PAGTextLayer* textLayer = (PAGTextLayer*)layer;
+            // 1. 设置文字内容
+            if (text) {
+                [textLayer setText:text];
+            }
+            // 2. 设置颜色
+            if (color) {
+                CGFloat r, g, b, a;
+                [color getRed:&r green:&g blue:&b alpha:&a];
+                CocoaColor* pagColor = [[CocoaColor alloc] initWithRed:r green:g blue:b alpha:a];
+                [textLayer setFillColor:pagColor];
+            }
+            // 3. 设置字体大小
+            if (fontSize > 0) {
+                [textLayer setFontSize:fontSize];
+            }
+            // 4. 设置字重
+            PAGFont* font = [textLayer font];
+            NSString* fontFamily = font.family;
+            NSString* fontStyle = isBold ? @"bold" : @"regular";
+            PAGFont* newFont = [PAGFont FontWithFamily:fontFamily style:fontStyle];
+            [textLayer setFont:newFont];
+
+            found = YES;
+        }
+    }
+    if (found) {
+        [_player flush];
+        _frameUpdateCallback();
+    }
+    return found;
+}
+
+
 - (CGSize)size{
     return CGSizeMake(_pagFile.width, _pagFile.height);
 }
