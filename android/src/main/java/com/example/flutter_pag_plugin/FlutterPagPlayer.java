@@ -6,9 +6,20 @@ import android.animation.ValueAnimator;
 import android.graphics.SurfaceTexture;
 import android.view.animation.LinearInterpolator;
 
+
 import org.libpag.PAGFile;
 import org.libpag.PAGPlayer;
 import org.libpag.PAGSurface;
+
+import java.util.List;
+import org.libpag.PAGLayer;
+import org.libpag.PAGImage;
+import org.libpag.PAGImageLayer;
+import org.libpag.PAGText;
+import org.libpag.PAGTextLayer;
+
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 
 import java.util.HashMap;
 
@@ -198,6 +209,29 @@ public class FlutterPagPlayer extends PAGPlayer {
             }
         }
     };
+    public void replaceImage(String layerName, byte[] imageBytes) {
+        PAGFile pagFile = (PAGFile) getComposition();
+        if (pagFile == null) return;
+
+        Bitmap bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.length);
+        if (bitmap == null) return;
+
+        PAGImage pagImage = PAGImage.FromBitmap(bitmap);
+        pagFile.replaceImageByName(layerName, pagImage);
+    }
+
+    public void replaceText(String layerName, String text) {
+        PAGFile pagFile = (PAGFile) getComposition();
+        if (pagFile == null) return;
+        ///
+        PAGLayer[] layers = pagFile.getLayersByName(layerName);
+        if (layers == null) return;
+        for (PAGLayer layer : layers) {
+            if (layer.layerType() == PAGLayer.LayerTypeText && layer instanceof PAGTextLayer textLayer) {
+                textLayer.setText(text);
+            }
+        }
+    }
 
     // 动画状态监听
     private final AnimatorListenerAdapter animatorListenerAdapter = new AnimatorListenerAdapter() {

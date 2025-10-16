@@ -70,6 +70,9 @@ public class FlutterPagPlugin implements FlutterPlugin, MethodCallHandler {
     final static String _nativeSetCacheSize = "setCacheSize";
     final static String _nativeEnableMultiThread = "enableMultiThread";
     final static String _nativeEnableReuse = "enableReuse";
+    ///替换图片
+    final static String _nativeReplaceImage = "replaceImage";
+    final static String _nativeReplaceText = "replaceText";
 
 
     // 参数
@@ -188,6 +191,14 @@ public class FlutterPagPlugin implements FlutterPlugin, MethodCallHandler {
                 break;
             case _nativeEnableReuse:
                 enableReuse(call);
+                result.success("");
+                break;
+            case _nativeReplaceImage:
+                replaceImage(call);
+                result.success("");
+                break;
+            case _nativeReplaceText:
+                replaceText(call);
                 result.success("");
                 break;
             default:
@@ -409,6 +420,31 @@ public class FlutterPagPlugin implements FlutterPlugin, MethodCallHandler {
 
 
     }
+
+    private void replaceImage(MethodCall call) {
+        String textureId = getTextureId(call);
+        String layerName = call.argument("layerName");
+        byte[] imageBytes = call.argument("imageBytes");
+        FlutterPagPlayer player = layerMap.get(textureId);
+        if (player != null && layerName != null && imageBytes != null) {
+            player.replaceImage(layerName, imageBytes);
+            // 你可以根据需要处理返回值
+        }
+    }
+
+
+
+    private void replaceText(MethodCall call) {
+        String textureId = getTextureId(call);
+        String layerName = call.argument("layerName");
+        String text = call.argument("text");
+        FlutterPagPlayer player = layerMap.get(textureId);
+        if (player != null && text != null) {
+            player.replaceText(layerName, text);
+            // 你可以根据需要处理返回值
+        }
+    }
+
 
     private void notifyFrameReady(long textureId, int viewId) {
         final HashMap<String, Object> arguments = new HashMap<>();

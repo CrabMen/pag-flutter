@@ -27,6 +27,7 @@ static NSString *const methodEnableReuse = @"enableReuse";
 
 ///替换图片的方法
 static NSString *const methodReplaceImage = @"replaceImage";
+static NSString *const methodReplaceText = @"replaceText";
 
 
 // 参数
@@ -499,6 +500,8 @@ static NSString *const eventUpdate = @"onAnimationUpdate";
         [self enableReuse:arguments result:result];
     } else if([methodReplaceImage isEqualToString:call.method]){
         [self replaceImage:arguments result:result];
+    }else if([methodReplaceText isEqualToString:call.method]){
+        [self replaceImage:arguments result:result];
     }
     else {
         result(FlutterMethodNotImplemented);
@@ -520,6 +523,25 @@ static NSString *const eventUpdate = @"onAnimationUpdate";
         return;
     }
     BOOL ok = [render replaceImageWithLayerName:layerName imageData:imageData.data];
+    result(@(ok));
+}
+
+
+- (void)replaceText:(id)arguments
+             result:(FlutterResult _Nonnull)result {
+    NSNumber* textureId = arguments[argumentTextureId];
+    NSString* layerName = arguments[@"layerName"];
+    NSString* text = arguments[@"text"];
+    if (!textureId || [textureId compare:@0] == NSOrderedAscending || !layerName || !text || text.length == 0) {
+        result(@(NO));
+        return;
+    }
+    TGFlutterPagRender *render = [_renderMap objectForKey:textureId];
+    if (!render) {
+        result(@(NO));
+        return;
+    }
+    BOOL ok = [render replaceTextLayer:layerName text:text];
     result(@(ok));
 }
 

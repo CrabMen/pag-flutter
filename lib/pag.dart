@@ -54,8 +54,7 @@ class PAGView extends StatefulWidget {
   static const int REPEAT_COUNT_LOOP = -1; //无限循环
   static const int REPEAT_COUNT_DEFAULT = 1; //默认仅播放一次
 
-  PAGView.network(
-    this.url, {
+  PAGView.network(this.url, {
     this.width,
     this.height,
     this.repeatCount = REPEAT_COUNT_DEFAULT,
@@ -70,14 +69,14 @@ class PAGView extends StatefulWidget {
     this.reuse = false,
     String? reuseKey,
     Key? key,
-  })  : this.bytesData = null,
+  })
+      : this.bytesData = null,
         this.assetName = null,
         this.package = null,
         this.reuseKey = reuseKey ?? url,
         super(key: key);
 
-  PAGView.asset(
-    this.assetName, {
+  PAGView.asset(this.assetName, {
     this.width,
     this.height,
     this.repeatCount = REPEAT_COUNT_DEFAULT,
@@ -93,13 +92,14 @@ class PAGView extends StatefulWidget {
     this.reuse = false,
     String? reuseKey,
     Key? key,
-  })  : this.bytesData = null,
+  })
+      : this.bytesData = null,
         this.url = null,
-        this.reuseKey = reuseKey ?? (package != null ? '$package$assetName' : assetName),
+        this.reuseKey = reuseKey ??
+            (package != null ? '$package$assetName' : assetName),
         super(key: key);
 
-  PAGView.bytes(
-    this.bytesData, {
+  PAGView.bytes(this.bytesData, {
     this.width,
     this.height,
     this.repeatCount = REPEAT_COUNT_DEFAULT,
@@ -113,7 +113,8 @@ class PAGView extends StatefulWidget {
     this.onAnimationRepeat,
     this.defaultBuilder,
     Key? key,
-  })  : this.url = null,
+  })
+      : this.url = null,
         this.assetName = null,
         this.reuseKey = null,
         this.reuse = false,
@@ -151,6 +152,8 @@ class PAGViewState extends State<PAGView> {
   static const String _nativeEnableMultiThread = "enableMultiThread";
   static const String _nativeEnableReuse = "enableReuse";
   static const String _nativeReplaceImage = "replaceImage";
+  static const String _nativeReplaceText = "replaceText";
+
 
   // 参数
   static const String _argumentTextureId = 'textureId';
@@ -186,23 +189,24 @@ class PAGViewState extends State<PAGView> {
   static const String _eventFrameReady = 'onFrameReady';
 
   // 回调监听
-  static MethodChannel get _channel => (const MethodChannel('flutter_pag_plugin')
-    ..setMethodCallHandler((result) {
-      if (result.method == _playCallback) {
-        final map = callbackHandlers[result.arguments[_argumentTextureId]];
-        if (map != null) {
-          for (var entry in map.entries) {
-            entry.value?.call(result.arguments[_argumentEvent]);
+  static MethodChannel get _channel =>
+      (const MethodChannel('flutter_pag_plugin')
+        ..setMethodCallHandler((result) {
+          if (result.method == _playCallback) {
+            final map = callbackHandlers[result.arguments[_argumentTextureId]];
+            if (map != null) {
+              for (var entry in map.entries) {
+                entry.value?.call(result.arguments[_argumentEvent]);
+              }
+            }
+            // callbackHandlers[result.arguments[_argumentTextureId]]?.call(result.arguments[_argumentEvent]);
+            if (result.arguments[_argumentEvent] == _eventFrameReady) {
+              frameReadyHandlers[result.arguments[_argumentViewId]]?.call();
+            }
           }
-        }
-        // callbackHandlers[result.arguments[_argumentTextureId]]?.call(result.arguments[_argumentEvent]);
-        if (result.arguments[_argumentEvent] == _eventFrameReady) {
-          frameReadyHandlers[result.arguments[_argumentViewId]]?.call();
-        }
-      }
 
-      return Future<dynamic>.value();
-    }));
+          return Future<dynamic>.value();
+        }));
 
   static Map<int, Map<int, Function(String event)?>?> callbackHandlers = {};
   static Map<int, Function()> frameReadyHandlers = {};
@@ -227,7 +231,9 @@ class PAGViewState extends State<PAGView> {
 
   // 初始化
   void newTexture() async {
-    int repeatCount = widget.repeatCount <= 0 && widget.repeatCount != PAGView.REPEAT_COUNT_LOOP ? PAGView.REPEAT_COUNT_DEFAULT : widget.repeatCount;
+    int repeatCount = widget.repeatCount <= 0 &&
+        widget.repeatCount != PAGView.REPEAT_COUNT_LOOP ? PAGView
+        .REPEAT_COUNT_DEFAULT : widget.repeatCount;
     double initProcess = widget.initProgress < 0 ? 0 : widget.initProgress;
 
     try {
@@ -253,6 +259,7 @@ class PAGViewState extends State<PAGView> {
           _hasLoadTexture = true;
         });
         widget.onInit?.call();
+
       } else {
         notifyRelease();
       }
@@ -268,7 +275,8 @@ class PAGViewState extends State<PAGView> {
         _eventCancel: widget.onAnimationCancel,
         _eventRepeat: widget.onAnimationRepeat,
       };
-      if (!callbackHandlers.containsKey(_textureId)) callbackHandlers[_textureId] = {};
+      if (!callbackHandlers.containsKey(_textureId))
+        callbackHandlers[_textureId] = {};
       callbackHandlers[_textureId]?[instanceId] = (event) {
         events[event]?.call();
       };
@@ -304,7 +312,8 @@ class PAGViewState extends State<PAGView> {
     if (!_hasLoadTexture) {
       return;
     }
-    _channel.invokeMethod(_nativeSetProgress, {_argumentTextureId: _textureId, _argumentProgress: progress});
+    _channel.invokeMethod(_nativeSetProgress,
+        {_argumentTextureId: _textureId, _argumentProgress: progress});
   }
 
   /// 获取某一位置的图层
@@ -312,7 +321,11 @@ class PAGViewState extends State<PAGView> {
     if (!_hasLoadTexture) {
       return [];
     }
-    return (await _channel.invokeMethod(_nativeGetPointLayer, {_argumentTextureId: _textureId, _argumentPointX: x, _argumentPointY: y}) as List).map((e) => e.toString()).toList();
+    return (await _channel.invokeMethod(_nativeGetPointLayer, {
+      _argumentTextureId: _textureId,
+      _argumentPointX: x,
+      _argumentPointY: y
+    }) as List).map((e) => e.toString()).toList();
   }
 
   /// 替换 PAG 动画中的图片
@@ -334,13 +347,9 @@ class PAGViewState extends State<PAGView> {
   }
 
 
-
-  Future<bool> updatePagText({
+  Future<bool> replaceText({
     required String layerName,
     required String text,
-    String? fontFamily,   // 字体名，可选
-    bool? isBold,         // 是否加粗，可选
-    double? fontSize,     // 字体大小，可选
   }) async {
     if (!_hasLoadTexture) {
       return false;
@@ -351,10 +360,7 @@ class PAGViewState extends State<PAGView> {
         'layerName': layerName,
         'text': text,
       };
-      if (fontFamily != null) params['fontFamily'] = fontFamily;
-      if (isBold != null) params['isBold'] = isBold;
-      if (fontSize != null) params['fontSize'] = fontSize;
-      final result = await _channel.invokeMethod('updateTextLayer', params);
+      final result = await _channel.invokeMethod(_nativeReplaceText, params);
       return result == true;
     } catch (e) {
       print('updatePagText error: $e');
@@ -377,7 +383,7 @@ class PAGViewState extends State<PAGView> {
   Widget build(BuildContext context) {
     if (_hasLoadTexture) {
       if (_isAvailable()) {
-        return SizedBox (
+        return SizedBox(
           width: widget.width ?? (rawWidth / 2),
           height: widget.height ?? (rawHeight / 2),
           child: Texture(textureId: _textureId),
@@ -388,7 +394,6 @@ class PAGViewState extends State<PAGView> {
           height: widget.height ?? (rawHeight / 2),
         );
       }
-
     } else {
       return widget.defaultBuilder?.call(context) ??
           SizedBox(
@@ -403,7 +408,8 @@ class PAGViewState extends State<PAGView> {
     super.dispose();
     notifyRelease();
     callbackHandlers[_textureId]?.remove(instanceId);
-    if (callbackHandlers[_textureId] != null && callbackHandlers[_textureId]!.isEmpty) {
+    if (callbackHandlers[_textureId] != null &&
+        callbackHandlers[_textureId]!.isEmpty) {
       callbackHandlers.remove(_textureId);
     }
     frameReadyHandlers.remove(instanceId);
@@ -416,21 +422,25 @@ typedef PAGCallback = void Function();
 class PAG {
   // 是否开启缓存，默认true
   static void enableCache(bool enable) {
-    PAGViewState._channel.invokeMethod(PAGViewState._nativeEnableCache, {PAGViewState._argumentCacheEnabled: enable});
+    PAGViewState._channel.invokeMethod(PAGViewState._nativeEnableCache,
+        {PAGViewState._argumentCacheEnabled: enable});
   }
 
   // 是否多线程加载和释放资源，默认true
   static void enableMultiThread(bool enable) {
-    PAGViewState._channel.invokeMethod(PAGViewState._nativeEnableMultiThread, {PAGViewState._argumentMultiThreadEnabled: enable});
+    PAGViewState._channel.invokeMethod(PAGViewState._nativeEnableMultiThread,
+        {PAGViewState._argumentMultiThreadEnabled: enable});
   }
 
   // 设置缓存数量，默认10
   static void setCacheSize(int size) {
-    PAGViewState._channel.invokeMethod(PAGViewState._nativeSetCacheSize, {PAGViewState._argumentCacheSize: size});
+    PAGViewState._channel.invokeMethod(PAGViewState._nativeSetCacheSize,
+        {PAGViewState._argumentCacheSize: size});
   }
 
   static void enableReuse(bool enable) {
-    PAGViewState._channel.invokeMethod(PAGViewState._nativeEnableReuse, {PAGViewState._argumentReuseEnabled: enable});
+    PAGViewState._channel.invokeMethod(PAGViewState._nativeEnableReuse,
+        {PAGViewState._argumentReuseEnabled: enable});
   }
 
   static void enableCheckAvailable(bool enable) {

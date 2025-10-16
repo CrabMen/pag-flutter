@@ -14,6 +14,8 @@
 #import <CoreVideo/CoreVideo.h>
 #import <UIKit/UIKit.h>
 #include <libpag/PAGPlayer.h>
+#include <libpag/PAGTextLayer.h>
+
 #include <chrono>
 #include <mutex>
 
@@ -33,10 +35,10 @@
 @end
 
 static int64_t GetCurrentTimeUS() {
-  static auto START_TIME = std::chrono::high_resolution_clock::now();
-  auto now = std::chrono::high_resolution_clock::now();
-  auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(now - START_TIME);
-  return static_cast<int64_t>(ns.count() * 1e-3);
+    static auto START_TIME = std::chrono::high_resolution_clock::now();
+    auto now = std::chrono::high_resolution_clock::now();
+    auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(now - START_TIME);
+    return static_cast<int64_t>(ns.count() * 1e-3);
 }
 
 @implementation TGFlutterPagRender
@@ -56,7 +58,7 @@ static int64_t GetCurrentTimeUS() {
     if(duration <= 0){
         duration = 1;
     }
-
+    
     int64_t timestamp = GetCurrentTimeUS();
     if(start <= 0){
         start = timestamp;
@@ -94,9 +96,9 @@ static int64_t GetCurrentTimeUS() {
 }
 
 - (void)setUpWithPagData:(NSData*)pagData
-                       progress:(double)initProgress
-            frameUpdateCallback:(FrameUpdateCallback)frameUpdateCallback
-                  eventCallback:(PAGEventCallback)eventCallback
+                progress:(double)initProgress
+     frameUpdateCallback:(FrameUpdateCallback)frameUpdateCallback
+           eventCallback:(PAGEventCallback)eventCallback
 {
     _frameUpdateCallback = frameUpdateCallback;
     _eventCallback = eventCallback;
@@ -136,7 +138,7 @@ static int64_t GetCurrentTimeUS() {
         [_displayLink addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
     }
     if(start <= 0){
-       start = GetCurrentTimeUS();
+        start = GetCurrentTimeUS();
     }
     _eventCallback(EventStart);
 }
@@ -187,66 +189,53 @@ static int64_t GetCurrentTimeUS() {
     if (!_pagFile || !layerName || !imageData) {
         return NO;
     }
-    int numLayers = [_pagFile numLayers];
+    // 1. 获取所有同名层
+    NSArray<PAGLayer*>* layers = [_pagFile getLayersByName:layerName];
+    if (layers.count == 0) {
+        return NO;
+    }
+    // 2. 图片解码
+    UIImage* img = [UIImage imageWithData:imageData];
+    if (!img) return NO;
+    CGImageRef cgImage = img.CGImage;
+    if (!cgImage) return NO;
+    PAGImage* pagImage = [PAGImage FromCGImage:cgImage];
+    if (!pagImage) return NO;
+
     BOOL found = NO;
-    for (int i = 0; i < numLayers; i++) {
-        PAGLayer* layer = [_pagFile getLayerAt:i];
-        if ([layer isKindOfClass:[PAGImageLayer class]] && [layer.layerName isEqualToString:layerName]) {
-            UIImage* img = [UIImage imageWithData:imageData];
-            if (!img) continue;
-            CGImageRef cgImage = img.CGImage;
-            if (!cgImage) continue;
-            PAGImage* pagImage = [PAGImage FromCGImage:cgImage];
+    // 3. 替换所有同名图片层
+    for (PAGLayer* layer in layers) {
+        if ([layer isKindOfClass:PAGImageLayer.class]) {
             [(PAGImageLayer*)layer setImage:pagImage];
             found = YES;
         }
-    }
+}
     if (found) {
         [_player flush];
-        _frameUpdateCallback();
+        if (_frameUpdateCallback) _frameUpdateCallback();
     }
     return found;
 }
 
-///
-- (BOOL)updateTextLayer:(NSString*)layerName
-                   text:(NSString*)text
-              textColor:(UIColor*)color
-               fontSize:(CGFloat)fontSize
-                 isBold:(BOOL)isBold
-{
-    if (!_pagFile || !layerName) return NO;
-    int numLayers = [_pagFile numLayers];
-    BOOL found = NO;
-    for (int i = 0; i < numLayers; i++) {
-        PAGLayer* layer = [_pagFile getLayerAt:i];
-        if ([layer isKindOfClass:[PAGTextLayer class]] && [layer.layerName isEqualToString:layerName]) {
-            PAGTextLayer* textLayer = (PAGTextLayer*)layer;
-            // 1. 设置文字内容
-            if (text) {
-                [textLayer setText:text];
-            }
-            // 2. 设置颜色
-            if (color) {
-                CGFloat r, g, b, a;
-                [color getRed:&r green:&g blue:&b alpha:&a];
-                CocoaColor* pagColor = [[CocoaColor alloc] initWithRed:r green:g blue:b alpha:a];
-                [textLayer setFillColor:pagColor];
-            }
-            // 3. 设置字体大小
-            if (fontSize > 0) {
-                [textLayer setFontSize:fontSize];
-            }
-            // 4. 设置字重
-            PAGFont* font = [textLayer font];
-            NSString* fontFamily = font.family;
-            NSString* fontStyle = isBold ? @"bold" : @"regular";
-            PAGFont* newFont = [PAGFont FontWithFamily:fontFamily style:fontStyle];
-            [textLayer setFont:newFont];
 
+///
+- (BOOL)replaceTextLayer:(NSString*)layerName
+                   text:(NSString*)text{
+    if (!_pagFile || !layerName) return NO;
+    
+    ///搜索同名的layer
+    NSArray<PAGLayer*>* layers = [_pagFile getLayersByName:layerName];
+    BOOL found = NO;
+    if (layers.count == 0) return NO;
+    
+    // 2. 替换所有同名文本
+    for (PAGLayer* layer in layers) {
+        if ([layer isKindOfClass:PAGTextLayer.class]) {
+            [(PAGTextLayer*)layer setText:text];
             found = YES;
         }
     }
+    
     if (found) {
         [_player flush];
         _frameUpdateCallback();

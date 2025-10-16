@@ -60,20 +60,9 @@ typedef void(^PAGEventCallback)(NSString *);
 /// @param imageData 图片数据
 - (BOOL)replaceImageWithLayerName:(NSString*)layerName imageData:(NSData*)imageData;
 
-///更新文本图层
-/// @param layerName 图层名称
-/// @param text 文本内容
-/// @param color 文本颜色
-/// @param fontSize 字体大小
-/// @param isBold 是否加粗
-- (BOOL)updateTextLayer:(NSString*)layerName
-                   text:(NSString*)text
-             fontFamily:(NSString*)fontFamily
-                 isBold:(BOOL)isBold
-               fontSize:(CGFloat)fontSize;
-
-
-
+///
+- (BOOL)replaceTextLayer:(NSString*)layerName
+                    text:(NSString*)text;
 @end
 
 NS_ASSUME_NONNULL_END
